@@ -1,13 +1,12 @@
 name: 'Format'
 
 on:
-  pull_request_target:
+  pull_request:
     paths: ['**/*.jl']
     types: [opened, synchronize, reopened, ready_for_review]
 
 permissions:
   contents: read
-  actions: write
   pull-requests: write
 
 jobs:
@@ -18,8 +17,6 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v7
         with:
-          ref: ${{github.event.pull_request.head.ref}}
-          repository: ${{github.event.pull_request.head.repo.full_name}}
           fetch-depth: 0
 
       - name: Add upstream remote
@@ -65,8 +62,9 @@ jobs:
           comment-author: 'github-actions[bot]'
           body-includes: '<!-- runic-format-summary -->'
 
+      # Fork PRs get a read-only token, so they cannot be commented on.
       - name: Comment formatting suggestions
-        if: steps.runic.outputs.exit_code == 1
+        if: steps.runic.outputs.exit_code == 1 && github.event.pull_request.head.repo.full_name == github.repository
         uses: peter-evans/create-or-update-comment@v5
         with:
           comment-id: ${{ steps.find-comment.outputs.comment-id }}
@@ -88,7 +86,7 @@ jobs:
           edit-mode: replace
 
       - name: Update stale comment
-        if: steps.runic.outputs.exit_code == 0 && steps.find-comment.outputs.comment-id
+        if: steps.runic.outputs.exit_code == 0 && steps.find-comment.outputs.comment-id && github.event.pull_request.head.repo.full_name == github.repository
         uses: peter-evans/create-or-update-comment@v5
         with:
           comment-id: ${{ steps.find-comment.outputs.comment-id }}
@@ -98,6 +96,15 @@ jobs:
 
             Your PR no longer requires formatting changes. Thank you for your contribution!
           edit-mode: replace
+
+      - name: Report formatting suggestions for fork PRs
+        if: steps.runic.outputs.exit_code == 1 && github.event.pull_request.head.repo.full_name != github.repository
+        env:
+          DIFF: ${{ steps.runic.outputs.diff }}
+        run: |
+          echo "$DIFF"
+          echo "::error::This PR needs formatting. Run 'git runic ${{ github.base_ref }}' and push the result."
+          exit 1
 
       # XXX: if Github ever supports allow-failure (actions/runner#2347)
       #- name: Propagate exit code
