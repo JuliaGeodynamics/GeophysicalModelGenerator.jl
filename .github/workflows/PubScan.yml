@@ -62,7 +62,7 @@ jobs:
 
       - name: Open pull request
         if: steps.scan.outputs.changed == 'true'
-        uses: peter-evans/create-pull-request@v7
+        uses: peter-evans/create-pull-request@v8
         with:
           branch: pubbot/scan
           delete-branch: true
