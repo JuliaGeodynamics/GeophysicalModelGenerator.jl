@@ -117,3 +117,28 @@ end
     @test isempty(select_candidates([pre, pub], CFG; on_page = Set([pre.doi]), seen = Set{String}()))
     @test isempty(select_candidates([pre, pub], CFG; on_page = Set{String}(), seen = Set([pub.doi])))
 end
+
+@testset "Comment commands" begin
+    c = PubBot.parse_commands(
+        """
+        Looks good.
+        /pubbot add https://doi.org/10.1234/A 10.1234/c
+        /pubbot remove 10.1234/b
+         /PubBot remove 10.1234/f
+        /pubbot drop 10.1234/d
+        see /pubbot add 10.1234/e
+        """
+    )
+    @test c.add == ["10.1234/a", "10.1234/c"] && c.remove == ["10.1234/b", "10.1234/f"]
+    @test c.unknown == ["drop"]
+
+    mktempdir() do dir
+        page_path, seen_path = joinpath(dir, "publications.md"), joinpath(dir, "seen_dois.txt")
+        write(page_path, PAGE_TEXT)
+        r = PubBot.run_commands("/pubbot remove 10.1234/B 10.1234/x"; report_path = devnull, page_path, seen_path)
+        @test occursin("🗑️", r.report) && occursin("10.1234/x): not on the page", r.report)
+        @test page_dois(PubBot.load_page(page_path)) == Set(["10.1234/a"])
+        @test PubBot.load_seen(seen_path) == Set(["10.1234/b", "10.1234/x"])
+        @test occursin("No DOI or command found", PubBot.run_commands("thanks"; report_path = devnull, page_path, seen_path).report)
+    end
+end

@@ -91,8 +91,7 @@ end
 Format and insert the publications with the given DOIs.
 """
 function add_dois(
-        dois::AbstractVector{<:AbstractString}; issue = nothing,
-        report_path::Union{AbstractString, Nothing} = nothing,
+        dois::AbstractVector{<:AbstractString}; issue = nothing, report_path = nothing,
         page_path::AbstractString = PAGE, seen_path::AbstractString = SEEN
     )
     cfg = load_config()
@@ -124,7 +123,80 @@ function add_dois(
     report = add_report(added, skipped; issue)
     report_path === nothing ? print(report) : write(report_path, report)
     set_output("changed", changed)
-    return (; added, skipped, changed)
+    return (; added, skipped, changed, report)
+end
+
+"""
+    remove_dois(dois; report_path, page_path, seen_path)
+
+Remove the publications with the given DOIs and record the DOIs in `seen_dois.txt`, so that
+scans do not propose them again.
+"""
+function remove_dois(
+        dois::AbstractVector{<:AbstractString}; report_path = nothing,
+        page_path::AbstractString = PAGE, seen_path::AbstractString = SEEN
+    )
+    page = load_page(page_path)
+    seen = load_seen(seen_path)
+    removed, absent = String[], String[]
+    for doi in unique(normalize_doi.(dois))
+        push!(remove_entry!(page, doi) ? removed : absent, doi)
+        push!(seen, doi)
+    end
+    isempty(removed) || save_page(page)
+    isempty(dois) || save_seen(seen_path, seen)
+    io = IOBuffer()
+    println(io, "## Remove publications\n")
+    foreach(doi -> println(io, "- 🗑️ $(link(doi))"), removed)
+    foreach(doi -> println(io, "- ⏭️ $(link(doi)): not on the page"), absent)
+    report = String(take!(io))
+    report_path === nothing ? print(report) : write(report_path, report)
+    return (; removed, absent, report)
+end
+
+# Pull request comment commands
+
+const COMMANDS = "`/pubbot add DOI…` or `/pubbot remove DOI…`"
+
+"""
+    parse_commands(body)
+
+Read the `/pubbot add DOI…` and `/pubbot remove DOI…` lines of a comment.
+"""
+function parse_commands(body::AbstractString)
+    add, remove, unknown = String[], String[], String[]
+    for m in eachmatch(r"^[ \t]*/pubbot\b[ \t]*(\S*)(.*)$"im, body)
+        cmd = lowercase(m[1])
+        if cmd == "add"
+            append!(add, extract_dois(m[2]))
+        elseif cmd == "remove"
+            append!(remove, extract_dois(m[2]))
+        else
+            push!(unknown, m[1])
+        end
+    end
+    return (; add, remove, unknown)
+end
+
+"""
+    run_commands(body; report_path, page_path, seen_path)
+
+Apply the `/pubbot` commands of a pull request comment to the Publications page and write the
+reply to `report_path`.
+"""
+function run_commands(
+        body::AbstractString; report_path = nothing,
+        page_path::AbstractString = PAGE, seen_path::AbstractString = SEEN
+    )
+    cmds = parse_commands(body)
+    parts = String[]
+    isempty(cmds.add) || push!(parts, add_dois(cmds.add; report_path = devnull, page_path, seen_path).report)
+    isempty(cmds.remove) || push!(parts, remove_dois(cmds.remove; report_path = devnull, page_path, seen_path).report)
+    foreach(c -> push!(parts, "❓ Unknown command `$(escape_md(c))`; use $COMMANDS.\n"), cmds.unknown)
+    isempty(parts) && push!(parts, "No DOI or command found; use $COMMANDS.\n")
+    report = join(parts, "\n")
+    report_path === nothing ? print(report) : write(report_path, report)
+    return (; cmds..., report)
 end
 
 # Pull request descriptions
@@ -153,7 +225,7 @@ function weekly_report(assessments::Vector{Assessment}, swaps; since::Date, nwor
     )
 
     println(io, "### ✅ Added to publications.md ($(length(strong)))\n")
-    isempty(strong) || println(io, "To drop an entry, delete its line in `publications.md` before merging; it will not be proposed again.\n")
+    isempty(strong) || println(io, "To drop an entry, comment `/pubbot remove DOI`; it will not be proposed again.\n")
     foreach(a -> println(io, "- ", summary_line(a)), strong)
     println(io)
 
@@ -165,7 +237,7 @@ function weekly_report(assessments::Vector{Assessment}, swaps; since::Date, nwor
 
     println(io, "### 🟡 Needs review ($(length(review)))\n")
     if !isempty(review)
-        println(io, "To add one, paste its line into `publications.md` on this branch.\n")
+        println(io, "To add one, comment `/pubbot add DOI`.\n")
         body = join(
             ("- " * summary_line(a) * "\n" * (a.entry === nothing ? "  _$(a.note)_" : "  ```md\n  $(a.entry)\n  ```") for a in review),
             "\n"
