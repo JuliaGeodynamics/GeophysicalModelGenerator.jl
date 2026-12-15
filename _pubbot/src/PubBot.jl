@@ -5,6 +5,8 @@ with papers that use GeophysicalModelGenerator.jl.
 - `weekly`: scans OpenAlex for recent works that name or cite the package, or are by its
   developers, and edits the Publications page.
 - `add_dois`: formats and inserts publications from a list of DOIs.
+- `remove_dois`: removes publications by DOI.
+- `run_commands`: applies the `/pubbot` commands of a pull request comment.
 """
 module PubBot
 

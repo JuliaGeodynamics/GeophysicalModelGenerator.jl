@@ -27,9 +27,19 @@ workflows use it:
 4. Preprints on the page whose published version appeared are replaced.
 
 Merging a scan pull request records every evaluated DOI in `seen_dois.txt`, so nothing is proposed
-twice. To drop an added entry, delete its line in the pull request before merging; to add a paper
-from the review list, paste its entry under the right year. To re-evaluate a paper, delete its DOI
-from `seen_dois.txt`.
+twice. To re-evaluate a paper, delete its DOI from `seen_dois.txt`.
+
+## Commands on the bot's pull requests
+
+Repository collaborators edit an open bot pull request by commenting
+([PubCommand.yml](../.github/workflows/PubCommand.yml)); each line starting with `/pubbot` is one
+command, and the bot commits the change and replies with what it did:
+
+- `/pubbot add DOI…` formats the papers and adds them under the right year;
+- `/pubbot remove DOI…` deletes their entries, and scans do not propose them again.
+
+Commits made by the workflow do not start other workflows, so the documentation preview is not
+rebuilt after a command.
 
 ## Running locally
 
