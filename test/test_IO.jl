@@ -23,6 +23,19 @@ Data_set = GeophysicalModelGenerator.GeoData(Lon3D, Lat3D, Depth3D, (DataFieldNa
 data_local = load_GMG("test", dir)
 @test data_local.depth.val[20] == -15.0
 
+# compressed files are smaller and contain the same data
+Lon_c, Lat_c, Depth_c = lonlatdepth_grid(1.0:0.5:10.0, 11.0:0.5:20.0, (-20:1:-10) * km);
+Data_c = GeoData(Lon_c, Lat_c, Depth_c, (DataFieldName = Depth_c,))
+save_GMG("uncompressed", Data_c; dir)
+@test save_GMG("compressed", Data_c; dir, compress = true) == nothing
+@test filesize(joinpath(dir, "compressed.jld2")) < filesize(joinpath(dir, "uncompressed.jld2"))
+data_compressed = load_GMG("compressed", dir)
+@test typeof(data_compressed) == typeof(Data_c)
+@test data_compressed.lon.val == Data_c.lon.val
+@test data_compressed.lat.val == Data_c.lat.val
+@test data_compressed.depth.val == Data_c.depth.val
+@test data_compressed.fields == Data_c.fields
+
 # a local path containing "http" is not a URL
 mkpath(joinpath(dir, "http_data"))
 save_GMG("x", Data_set; dir = joinpath(dir, "http_data"))

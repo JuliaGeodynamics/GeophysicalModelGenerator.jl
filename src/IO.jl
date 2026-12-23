@@ -4,8 +4,13 @@ using JLD2, Downloads
 export save_GMG, load_GMG, download_data
 
 """
-    save_GMG(filename::String, data::Union{GeoData, CartDat, UTMData}; dir=pwd())
-Saves the dataset `data` to a JLD2 `file` (name without extension) in the directory `dir`
+    save_GMG(filename::String, data::Union{GeoData, CartData, UTMData}; dir=pwd(), compress=false)
+Saves the dataset `data` to a JLD2 `file` (name without extension) in the directory `dir`.
+
+Set `compress=true` to write a compressed file, which is smaller but takes longer to write. Instead of `true`, you can
+also pass a compression filter of JLD2 (e.g., `JLD2.ZstdFilter()` with JLD2 0.6). Compressed files are loaded with
+[`load_GMG`](@ref) in the same way as uncompressed ones. With JLD2 versions older than 0.6, compression requires that the
+package `CodecZlib` is installed in your environment, both for saving and loading.
 
 Example
 ====
@@ -13,11 +18,12 @@ Example
 julia> Lon3D,Lat3D,Depth3D = lonlatdepth_grid(1.0:3:10.0, 11.0:4:20.0, (-20:5:-10)*km);
 julia> Data_set    =   GeophysicalModelGenerator.GeoData(Lon3D,Lat3D,Depth3D,(DataFieldName=Depth3D,))   
 julia> save_GMG("test",Data_set)
+julia> save_GMG("test_compressed",Data_set, compress=true)
 ```
 """
-function save_GMG(filename::String, data::Union{GeoData, CartData, UTMData}; dir = pwd())
+function save_GMG(filename::String, data::Union{GeoData, CartData, UTMData}; dir = pwd(), compress = false)
     file_ext = joinpath(dir, filename * ".jld2")
-    jldsave(file_ext; data)
+    jldsave(file_ext, compress; data)
 
     return nothing
 end
