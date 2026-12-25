@@ -13,3 +13,14 @@ interpolate_data_surface
 is_surface
 remove_NaN_surface!
 ```
+
+## Triangulated surfaces
+
+Surfaces that are overturned, closed, or consist of several parts are stored as [`TriSurfData`](@ref). A gridded surface is converted with `TriSurfData(Surface)`.
+`above_surface`, `below_surface`, `cross_section` (which returns [`LineData`](@ref)) and `interpolate_datafields` (which interpolates a 3D data set on the surface) also work
+with them; see [Tools](tools.md). In addition, there are the following functions:
+
+```@docs
+inside_closed_surface
+surface_depthmap
+```

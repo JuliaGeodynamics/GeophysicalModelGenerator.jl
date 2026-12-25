@@ -35,6 +35,10 @@ end
     include("../tutorials/Tutorial_NumericalModel_Geometries.jl")
 end
 
+@testset "Faults, slabs, contours and polygons tutorial" begin
+    include("../tutorials/Tutorial_Geometries.jl")
+end
+
 @testset "Slab break-off tutorial" begin
     include("../tutorials/Tutorial_SlabBreakoff.jl")
 end

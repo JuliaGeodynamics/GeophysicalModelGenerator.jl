@@ -320,6 +320,47 @@ function screenshot_to_UTMData(filename::String, Corner_LowerLeft, Corner_UpperR
     return Data_UTM
 end
 
+"""
+    Data = screenshot_to_GeoData(filename::String, Trace::AbstractVector, Depth_extent; Distance_extent=nothing, Cartesian=false, UTM=false, UTMzone=nothing, isnorth=true, fieldname=:colors)
+
+Puts the image of a vertical cross-section on a profile that is not straight. `Trace` is a vector with the horizontal coordinates `(lon,lat)` (or `(x,y)`
+if `Cartesian=true` or `UTM=true`) of the points of the profile, from the left to the right side of the image. `Depth_extent=(bottom, top)` are the vertical
+coordinates of its lower and upper edge.
+
+By default, the left and right edge of the image are at the ends of the trace, and the horizontal axis of the image is the distance along it. If the image only
+covers a part of the profile, specify the distances of its edges from the first point with `Distance_extent=(left, right)`, in km (m if `UTM=true`).
+
+# Example
+```julia-repl
+julia> Data = screenshot_to_GeoData("Section.png", [(5.0, 44.0), (6.0, 44.5), (6.5, 46.0)], (-80, 5));
+```
+"""
+function screenshot_to_GeoData(filename::String, Trace::AbstractVector, Depth_extent; Distance_extent = nothing, Cartesian = false, UTM = false, UTMzone = nothing, isnorth::Bool = true, fieldname::Symbol = :colors)
+    length(Trace) >= 2 || throw(ArgumentError("`Trace` needs at least 2 points"))
+    UTM && isnothing(UTMzone) && error("You need to specify UTMzone and isnorth if reading in UTM data.")
+    x, y = Float64.(first.(Trace)), Float64.(last.(Trace))
+    X = Cartesian || UTM ? (x, y, zero(x)) : ecef_km(x, y, zero(x))
+    distance = [0.0; cumsum(hypot.(diff.(X)...))]
+    allunique(distance) || throw(ArgumentError("`Trace` contains the same point twice in a row"))
+    left, right = something(Distance_extent, extrema(distance))
+
+    # read the image on a plane with the distance along the profile as x
+    image = screenshot_to_CartData(filename, (left, 0.0, Depth_extent[1]), (right, 0.0, Depth_extent[2]); fieldname)
+    s, Z = NumValue(image.x), NumValue(image.z)
+    along(c) = linear_interpolation(distance, c; extrapolation_bc = Line()).(s)
+
+    Cartesian && return CartData(along(x), along(y), Z, image.fields)
+    UTM && return UTMData(along(x), along(y), Z, UTMzone, isnorth, image.fields)
+    return GeoData(along(x), along(y), Z, image.fields)
+end
+
+"""
+    Data = screenshot_to_CartData(filename::String, Trace::AbstractVector, Depth_extent; Distance_extent=nothing, fieldname=:colors)
+
+Puts the image of a cross-section on a profile with several segments, see `screenshot_to_GeoData`, and returns a `CartData` structure.
+"""
+screenshot_to_CartData(filename::String, Trace::AbstractVector, Depth_extent; kwargs...) = screenshot_to_GeoData(filename, Trace, Depth_extent; Cartesian = true, kwargs...)
+
 # Float64 content of the <value> element inside `parent/tag`.
 quakeml_value(parent, tag) = parse(Float64, content(get_elements_by_tagname(get_elements_by_tagname(parent, tag)[1], "value")[1]))
 

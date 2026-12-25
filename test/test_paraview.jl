@@ -115,7 +115,11 @@ end
     @test_throws "vector data fields have units" write_paraview(tet_units, joinpath(dir, "fe_units"), verbose = false)
 
     wedge = FEData(rand(3, 6), reshape(1:6, 6, 1), NamedTuple(), NamedTuple())
-    @test_throws "This element is not yet implemented" write_paraview(wedge, joinpath(dir, "wedge"), verbose = false)
+    write_paraview(wedge, joinpath(dir, "wedge"), verbose = false)
+    @test isfile(joinpath(dir, "wedge.vtu"))
+
+    pyramid = FEData(rand(3, 5), reshape(1:5, 5, 1), NamedTuple(), NamedTuple())
+    @test_throws "This element is not yet implemented" write_paraview(pyramid, joinpath(dir, "pyramid"), verbose = false)
 end
 
 @testset "GeoData to ParaviewData conversion of vector fields" begin

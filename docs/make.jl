@@ -117,6 +117,7 @@ makedocs(;
             "27 - Quick look with GLMakie" => "man/Tutorial_Visualise.md",
             "28 - Profile processing" => "man/tutorial_ProfileProcessing.md",
             "29 - InSAR ground motion from EGMS" => "man/tutorial_EGMS.md",
+            "30 - Faults, slabs, contours and polygons" => "man/Tutorial_Geometries.md",
         ],
         "User Guide" => Any[
             "Installation" => "man/installation.md",

@@ -32,25 +32,32 @@ WriteVTK = "64499a7a-5c06-52f2-abe2-ccb03c286192"
 
 [weakdeps]
 Chmy = "33a72cf0-4690-46d7-b987-06506c2248b9"
+CoordRefSystems = "b46f11dc-f210-4604-bfba-323c1ec968cb"
 GLMakie = "e9467ef8-e4e7-5192-8a1a-b1aee30e663a"
 GMT = "5752ebe1-31b9-557e-87aa-f909b540aa54"
+GeoIO = "f5a160d5-e41d-4189-8b61-d57781c419e3"
+GeoTables = "e502b557-6362-48c1-8219-d30d308dcdb0"
 GridapGmsh = "3025c34a-b394-11e9-2a55-3fee550c04c8"
 JustPIC = "10dc771f-8528-4cd9-9d3b-b21b2e693339"
 KernelAbstractions = "63c18a36-062a-441e-b654-da1e3ab1ce7c"
+Meshes = "eacbb407-ea5a-433e-ab97-5258b1ca43fa"
 NCDatasets = "85f8d34a-cbdd-5861-8df4-14fed0d494ab"
 
 [extensions]
 Chmy_utils = "Chmy"
 GLMakie_Visualisation = "GLMakie"
 GMT_utils = "GMT"
+GeoIO_utils = "GeoIO"
 Gmsh_utils = "GridapGmsh"
 JustPIC_utils = "JustPIC"
 KernelAbstractions_utils = "KernelAbstractions"
+Meshes_utils = ["Meshes", "GeoTables", "CoordRefSystems"]
 NCDatasets_utils = "NCDatasets"
 
 [compat]
 Chmy = "0.1.20"
 Colors = "0.9 - 0.13"
+CoordRefSystems = "0.21"
 Dates = "1"
 DelimitedFiles = "1"
 Downloads = "1"
@@ -59,7 +66,9 @@ FileIO = "1"
 ForwardDiff = "0.10, 1"
 GLMakie = "0.13.16"
 GMT = ">=1.17"
+GeoIO = "1.22"
 GeoParams = "0.8, 0.9, 0.10"
+GeoTables = "1.30"
 Geodesy = "1"
 GeometryBasics = "0.1 - 0.5"
 GridapGmsh = "0.5 - 0.7.3, 0.7"
@@ -71,6 +80,7 @@ KernelAbstractions = "0.9, 0.10"
 LightXML = "0.8, 0.9"
 LinearAlgebra = "1"
 MeshIO = "0.5"
+Meshes = "0.60.21"
 NCDatasets = "0.14"
 NearestNeighbors = "0.4.10"
 OpenJpeg_jll = "2.5"
@@ -98,4 +108,4 @@ StableRNGs = "860ef19b-820b-49d6-a774-d7a799459cd3"
 Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
 
 [targets]
-test = ["Test", "ForwardDiff", "GMT", "StableRNGs", "GridapGmsh", "Chmy", "JustPIC", "KernelAbstractions", "NCDatasets", "ParallelTestRunner"]
+test = ["Test", "ForwardDiff", "CoordRefSystems", "GMT", "GeoIO", "GeoTables", "Meshes", "StableRNGs", "GridapGmsh", "Chmy", "JustPIC", "KernelAbstractions", "NCDatasets", "ParallelTestRunner"]
