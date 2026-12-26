@@ -96,6 +96,42 @@ Velocities that the file marks as missing (its fill value) are returned as `NaN`
 function tomo_2_GeoData end
 export tomo_2_GeoData
 
+"""
+    save_netCDF(filename::String, data; dir=pwd(), compress=false)
+
+Saves the dataset `data` to the netCDF file `filename` (the extension `.nc` is added if it is missing) in the directory `dir`, which can be read by many
+other programs. `data` can be a `GeoData`, `CartData`, `UTMData`, `Q1Data`, `CartGrid`, `FEData`, `TriSurfData`, `LineData`, `PolygonData`, `ImplicitModelData`,
+`EGMSData` or `ProfileData` structure. Use [`load_netCDF`](@ref) to load the file again. Requires loading `NCDatasets`.
+
+- Set `compress=true` for a compressed file, or give the compression level between 1 (fast) and 9 (small); `true` corresponds to 4.
+- The components of vector fields are written as separate variables, e.g. `Velocity_1`, `Velocity_2` and `Velocity_3`.
+- Attributes that are not text, numbers, vectors of these or dictionaries are converted to text.
+
+# Example
+```julia-repl
+julia> using GeophysicalModelGenerator, NCDatasets
+julia> Topo = GeoData(lonlatdepth_grid(10:20, 30:40, 0));
+julia> save_netCDF("Topo", Topo, compress=true)
+julia> load_netCDF("Topo")
+GeoData 
+  size      : (11, 11, 1)
+  lon       ϵ [ 10.0 : 20.0]
+  lat       ϵ [ 30.0 : 40.0]
+  depth     ϵ [ 0.0 : 0.0]
+  fields    : (:Z,)
+```
+"""
+function save_netCDF end
+export save_netCDF
+
+"""
+    data = load_netCDF(filename::String, dir=pwd())
+
+Loads a data set that was saved with [`save_netCDF`](@ref). Requires loading `NCDatasets`.
+"""
+function load_netCDF end
+export load_netCDF
+
 # GMT routines
 
 """
