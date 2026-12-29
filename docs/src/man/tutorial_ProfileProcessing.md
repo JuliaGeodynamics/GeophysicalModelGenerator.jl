@@ -6,7 +6,7 @@
 This tutorial explains how to generate a set of vertical or horizontal profiles through different existing data sets.
 
 ## Loading the data
-The function `save_GMG` is a convenient function to save `GeoData` structure (and friends) to disk using the `*.jld2` format. You can load it again with `load_GMG`, which can be applied to either a local file on your disk, or to a file that is hosted online somewhere.
+The function `save_GMG` is a convenient function to save `GeoData` structure (and friends) to disk using the `*.jld2` format. You can load it again with `load_GMG`, which can be applied to either a local file on your disk, or to a file that is hosted online somewhere. Large datasets can be compressed when saving them, with `save_GMG("filename", data, compress=true)`.
 
 Generally, in most applications we either have `Volume` (e.g., seismic tomography),  `Surface` (Moho surface) or `Point` data (earthquake locations). Some special datasets in GMG are `Screenshot` data or `Topography` data, which we treat separately as graphical user interface often treat this in a different way.
 
